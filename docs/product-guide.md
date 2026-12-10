@@ -20,7 +20,7 @@ From a configured cluster, call `c.NodeStats()` after Set/Get operations. Each f
 | Edition | Scope | Release requirement |
 |---|---|---|
 | Community | Existing documented core | Available; version and limitations in README |
-| Pro | Per-node transport diagnostics; Replication and hit/miss reporting with bounded cardinality and explicit consistency caveats | Preview available; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
+| Pro | Per-node transport and read-outcome diagnostics; replication outcome reports and consistency caveats | Preview available; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
 | Team | Shared topology configuration, operator scopes and change history | Planned; demonstrate scope isolation, authorized collaboration, configuration history and conflict handling |
 | Enterprise | Authenticated TLS transport, validated failover, recovery and independent load/security testing | Planned; threat model, least privilege, recovery/retention tests, independent review and support terms |
 | Commercial/OEM | Support, integration and separately negotiated add-ons | Not offered; ownership, dependency and written agreement review required |
@@ -40,3 +40,7 @@ Existing MIT grants remain unchanged. Publicly released preview code is not prop
 - [ ] Confirm ownership and notices; obtain approval of commercial terms.
 - [ ] Publish versioned artifacts, user/administrator guides and upgrade/rollback notes.
 - [ ] Independently review and document support/security contact arrangements.
+
+## Read diagnostics preview
+
+Call `c.ReadStats()` to obtain per-node successful hit, successful miss and failed-read counts. Failed network requests are not counted as cache misses. Counts are process-local, use a fixed node set, and do not expose cache keys, payloads or addresses. Backup hits can be stale; counters do not imply replica consistency.
