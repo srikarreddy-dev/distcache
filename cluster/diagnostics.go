@@ -1,6 +1,10 @@
 package cluster
 
-import "sync"
+import (
+    "errors"
+    "sort"
+    "sync"
+)
 
 // NodeDiagnostics counts transport outcomes, not cache hit or consistency guarantees.
 type NodeDiagnostics struct {
@@ -85,4 +89,50 @@ func (c *Cluster) ReadStats() map[string]ReadDiagnostics {
 
 func (c *Cluster) NodeStats() map[string]NodeDiagnostics {
     return c.diagnostics.Snapshot()
+}
+
+
+// HealthPolicy evaluates cumulative transport counts, not a live health probe.
+type HealthPolicy struct {
+    SchemaVersion int
+    Revision int
+    MinAttempts uint64
+    MaxFailures uint64
+}
+
+type NodeHealth struct {
+    Node string
+    Counts NodeDiagnostics
+    Findings []string
+}
+
+type HealthReview struct {
+    Policy HealthPolicy
+    Nodes []NodeHealth
+    Passed bool
+}
+
+func ReviewHealth(counts map[string]NodeDiagnostics, policy HealthPolicy) (HealthReview, error) {
+    if policy.SchemaVersion != 1 || policy.Revision < 1 || policy.MinAttempts == 0 ||
+        len(counts) == 0 || len(counts) > 64 {
+        return HealthReview{}, errors.New("invalid health review")
+    }
+    names := make([]string, 0, len(counts))
+    for name, value := range counts {
+        if name == "" || value.Failures > value.Attempts {
+            return HealthReview{}, errors.New("invalid counters")
+        }
+        names = append(names, name)
+    }
+    sort.Strings(names)
+    report := HealthReview{Policy: policy, Passed: true, Nodes: []NodeHealth{}}
+    for _, name := range names {
+        value := counts[name]
+        findings := []string{}
+        if value.Attempts < policy.MinAttempts { findings = append(findings, "insufficient_samples") }
+        if value.Failures > policy.MaxFailures { findings = append(findings, "failure_limit") }
+        if len(findings) > 0 { report.Passed = false }
+        report.Nodes = append(report.Nodes, NodeHealth{name, value, findings})
+    }
+    return report, nil
 }

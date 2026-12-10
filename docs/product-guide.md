@@ -44,3 +44,7 @@ Existing MIT grants remain unchanged. Publicly released preview code is not prop
 ## Read diagnostics preview
 
 Call `c.ReadStats()` to obtain per-node successful hit, successful miss and failed-read counts. Failed network requests are not counted as cache misses. Counts are process-local, use a fixed node set, and do not expose cache keys, payloads or addresses. Backup hits can be stale; counters do not imply replica consistency.
+
+## Versioned review policy (local collaboration preview)
+
+Call `cluster.ReviewHealth(c.NodeStats(), cluster.HealthPolicy{SchemaVersion:1, Revision:2, MinAttempts:2, MaxFailures:0})`. The report retains the typed thresholds and sorted per-node findings for insufficient samples or excess failures. It uses cumulative process-local counters, not a probe or time-windowed availability metric. No traffic is generated and no failover is triggered.
