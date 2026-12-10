@@ -1,5 +1,7 @@
 # DistCache
 
+[Product guide and edition roadmap](docs/product-guide.md) — usage, limits and planned commercial tiers.
+
 **A Go cache and distributed-systems learning laboratory.**  
 **Version:** 1.0.0-rc.1 · **Status:** Release candidate, not a production distributed cache.
 
