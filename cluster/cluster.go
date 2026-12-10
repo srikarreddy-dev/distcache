@@ -21,7 +21,7 @@ func(c *Cluster) call(node string,r protocol.Request)(protocol.Response,error){
  response,err:=protocol.Call(c.addresses[node],r)
  if err==nil&&!response.OK{err=errors.New(response.Error)}
  if err!=nil{c.failures.Add(1)}
- c.diagnostics.record(node,err!=nil)
+ c.diagnostics.recordOutcome(node,err!=nil,r.Op=="get",response.Found)
  return response,err
 }
 // Set returns separate acknowledgements. A failed backup never implies primary rollback.
