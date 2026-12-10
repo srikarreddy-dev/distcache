@@ -41,3 +41,15 @@ func TestHealthReview(t *testing.T) {
     if err != nil || !review.Passed {t.Fatal(review,err)}
     if _, err := ReviewHealth(nil, policy); err == nil {t.Fatal("empty counters accepted")}
 }
+
+func TestHealthEvidence(t *testing.T) {
+    counts := map[string]NodeDiagnostics{"b":{Attempts:2}, "a":{Attempts:2}}
+    policy := HealthPolicy{SchemaVersion:1, Revision:2, MinAttempts:2}
+    first, digest, err := HealthEvidence(counts, policy)
+    if err != nil || !first.Passed || len(digest)!=64 {t.Fatal(first,digest,err)}
+    _, again, err := HealthEvidence(map[string]NodeDiagnostics{"a":{Attempts:2},"b":{Attempts:2}},policy)
+    if err!=nil||again!=digest {t.Fatal(again,err)}
+    counts["a"]=NodeDiagnostics{Attempts:2,Failures:1}
+    _, changed, err:=HealthEvidence(counts,policy)
+    if err!=nil||changed==digest {t.Fatal(changed,err)}
+}
