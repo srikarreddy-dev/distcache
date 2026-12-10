@@ -1,5 +1,9 @@
 # DistCache
 
+## v0.9.0 development preview
+
+Local TCP client, static network sharding, best-effort primary/backup writes with separate acknowledgements, explicit backup reads, metrics and measured loopback benchmark. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+
 ## v0.4.0 milestone
 
 Immutable SHA-256 consistent-hash ring with virtual nodes and deterministic routing; local Sharded cache dispatches to separate bounded cache instances. Membership changes require constructing a new ring; no migration or network replication.
