@@ -1,5 +1,10 @@
 # DistCache
 
+## v0.3.0 milestone
+
+Local TCP JSON-lines server with bounded requests, connection deadlines and capped concurrent connections. No TLS/auth or distributed replication; bind to loopback only.
+Run `go run ./cmd/distcache`. Send JSON lines with op, key, base64 value and ttl_ms.
+
 **Go concurrency-safe local LRU cache.**
 
 Version 0.2.0 — AI-assisted educational project, not a production distributed cache.
