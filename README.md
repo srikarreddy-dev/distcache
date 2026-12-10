@@ -1,5 +1,9 @@
 # DistCache
 
+## v0.4.0 milestone
+
+Immutable SHA-256 consistent-hash ring with virtual nodes and deterministic routing; local Sharded cache dispatches to separate bounded cache instances. Membership changes require constructing a new ring; no migration or network replication.
+
 ## v0.3.0 milestone
 
 Local TCP JSON-lines server with bounded requests, connection deadlines and capped concurrent connections. No TLS/auth or distributed replication; bind to loopback only.
