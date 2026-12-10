@@ -1,7 +1,7 @@
 // Package cluster is a local primary/backup experiment, not a consensus protocol.
 package cluster
 import("errors";"sort";"time";"sync/atomic";"github.com/srikarreddy-dev/distcache/protocol";"github.com/srikarreddy-dev/distcache/shard")
-type Cluster struct{ring *shard.Ring; addresses map[string]string; names []string; attempts,failures atomic.Uint64}
+type Cluster struct{ring *shard.Ring; addresses map[string]string; names []string; attempts,failures atomic.Uint64; diagnostics *Diagnostics}
 type WriteResult struct{Primary string; Backup string; PrimaryOK bool; BackupOK bool}
 type Stats struct{Attempts uint64; Failures uint64}
 func New(addresses map[string]string)(*Cluster,error){
@@ -10,6 +10,7 @@ func New(addresses map[string]string)(*Cluster,error){
  seen:=map[string]bool{}
  for name,address:=range addresses{if address==""||seen[address]{return nil,errors.New("empty or duplicate address")};seen[address]=true;c.names=append(c.names,name);c.addresses[name]=address}
  sort.Strings(c.names)
+ c.diagnostics=newDiagnostics(c.names)
  r,err:=shard.NewRing(c.names,128);if err!=nil{return nil,err};c.ring=r;return c,nil
 }
 func(c *Cluster) owners(key string)(string,string){
@@ -20,6 +21,7 @@ func(c *Cluster) call(node string,r protocol.Request)(protocol.Response,error){
  response,err:=protocol.Call(c.addresses[node],r)
  if err==nil&&!response.OK{err=errors.New(response.Error)}
  if err!=nil{c.failures.Add(1)}
+ c.diagnostics.record(node,err!=nil)
  return response,err
 }
 // Set returns separate acknowledgements. A failed backup never implies primary rollback.
