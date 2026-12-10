@@ -14,6 +14,14 @@ func TestReplicationAndPartialFailure(t *testing.T){
  r,err=c.Set("test",[]byte("new"),0);if err==nil||!r.PrimaryOK||r.BackupOK{t.Fatal(r,err)}
  v,ok,err:=c.Get("test",false);if err!=nil||!ok||string(v)!="new"{t.Fatal(v,ok,err)}
  if c.Stats().Failures!=1{t.Fatal(c.Stats())}
+ reads:=c.ReadStats()
+ if reads[r.Primary].Hits!=2||reads[r.Backup].Hits!=1{t.Fatal(reads)}
+ if _,found,err:=c.Get("test",true);err==nil||found{t.Fatal("failed backup read not detected")}
+ if c.ReadStats()[r.Backup].Failures!=1||c.ReadStats()[r.Backup].Misses!=0{t.Fatal(c.ReadStats())}
+ // Route a missing key to the still-live primary.
+ if _,found,err:=c.Get("test",false);err!=nil||!found{t.Fatal(found,err)}
+ delete(reads,r.Primary)
+ if len(c.ReadStats())!=2{t.Fatal("snapshot changed live data")}
 }
 func TestRejectNonLoopback(t *testing.T){if _,err:=protocol.Call("192.0.2.1:80",protocol.Request{});err==nil{t.Fatal("allowed remote")}}
 func BenchmarkReplicatedLoopback(b *testing.B){
