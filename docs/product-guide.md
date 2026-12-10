@@ -48,3 +48,7 @@ Call `c.ReadStats()` to obtain per-node successful hit, successful miss and fail
 ## Versioned review policy (local collaboration preview)
 
 Call `cluster.ReviewHealth(c.NodeStats(), cluster.HealthPolicy{SchemaVersion:1, Revision:2, MinAttempts:2, MaxFailures:0})`. The report retains the typed thresholds and sorted per-node findings for insufficient samples or excess failures. It uses cumulative process-local counters, not a probe or time-windowed availability metric. No traffic is generated and no failover is triggered.
+
+## Audit evidence preview
+
+`HealthEvidence(counts, policy)` hashes the sorted review and counts, not cache contents or live health. No keys or values are exported. Retain the digest independently; no signatures or durable audit store.

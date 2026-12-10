@@ -1,6 +1,9 @@
 package cluster
 
 import (
+    "crypto/sha256"
+    "encoding/hex"
+    "encoding/json"
     "errors"
     "sort"
     "sync"
@@ -135,4 +138,14 @@ func ReviewHealth(counts map[string]NodeDiagnostics, policy HealthPolicy) (Healt
         report.Nodes = append(report.Nodes, NodeHealth{name, value, findings})
     }
     return report, nil
+}
+
+// HealthEvidence fingerprints the redacted review using Go JSON struct encoding.
+func HealthEvidence(counts map[string]NodeDiagnostics, policy HealthPolicy) (HealthReview, string, error) {
+    review, err := ReviewHealth(counts, policy)
+    if err != nil { return HealthReview{}, "", err }
+    raw, err := json.Marshal(review)
+    if err != nil { return HealthReview{}, "", err }
+    digest := sha256.Sum256(raw)
+    return review, hex.EncodeToString(digest[:]), nil
 }
